@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ruleta DBD Perks</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <h2>Ruleta de Survivor Perks</h2>
+
+  <div class="ruleta-container">
+    <div class="aguja"></div>
+    <div class="centro-dbd">
+      <div class="contenido-centro">
+        <img id="imagenCentro" src="slotVacio.png" alt="Slot vacio">
+      </div>
+    </div>
+    <canvas id="ruletaCanvas" width="500" height="500"></canvas>
+  </div>
+
+  <button id="btnGirar">GIRAR RULETA</button>
+
+  <div id="overlayPerk" class="overlay-perk oculto">
+    <div class="tarjeta-perk">
+      <img id="imagenOverlayPerk" src="agus.png" alt="Perk seleccionada" class="tarjeta-img">
+      <p class="tarjeta-etiqueta">PERK SELECCIONADA</p>
+      <h3 id="nombrePerkOverlay" class="tarjeta-nombre"></h3>
+      <button id="btnCerrarOverlay" type="button" class="btn-cerrar">ACEPTAR</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

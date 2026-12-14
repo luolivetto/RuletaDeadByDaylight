@@ -1,0 +1,156 @@
+body {
+  background-color: #0f0f13;
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.ruleta-container {
+  position: relative;
+  width: 450px;
+  height: 450px;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 3px solid #efc22f;
+  box-sizing: border-box;
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.35);
+}
+
+.centro-dbd {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width:85px;
+  height:85px;
+  background: #180325;
+  transform: translate(-50%, -50%) rotate(45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.6);
+  z-index: 10;
+}
+
+.contenido-centro {
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.contenido-centro img {
+  width:100px;
+  height: 100px;
+  object-fit: contain;
+}
+
+.aguja {
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 15px solid transparent;
+  border-bottom: 15px solid transparent;
+  border-left: 25px solid #ff0055;
+  z-index: 20;
+}
+
+button {
+  margin-top: 25px;
+  padding: 12px 30px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #fff;
+  background: #8b0000;
+  border: 2px solid #ff4444;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover:not(:disabled) {
+  background: #b30000;
+  box-shadow: 0 0 10px #ff4444;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.overlay-perk {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 6, 16, 0.78);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  opacity: 1;
+  transition: opacity 0.22s ease;
+}
+
+.overlay-perk.oculto {
+  display: none;
+  opacity: 0;
+}
+
+.tarjeta-perk {
+  background: linear-gradient(160deg, #241038, #140920);
+  border: 3px solid #d4af37;
+  border-radius: 12px;
+  padding: 24px 30px;
+  min-width: 280px;
+  max-width: 90vw;
+  text-align: center;
+  box-shadow: 0 0 30px rgba(212, 175, 55, 0.45), 0 14px 35px rgba(0, 0, 0, 0.8);
+}
+
+.tarjeta-img {
+  width: 140px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid #c084fc;
+  margin-bottom: 12px;
+}
+
+.tarjeta-etiqueta {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #c084fc;
+  font-weight: bold;
+}
+
+.tarjeta-nombre {
+  margin: 0 0 20px;
+  font-size: 26px;
+  color: #facc15;
+}
+
+.btn-cerrar {
+  margin-top: 0;
+  padding: 10px 26px;
+  font-size: 15px;
+  background: #581c87;
+  border: 2px solid #c084fc;
+}
+
+.btn-cerrar:hover {
+  background: #6b21a8;
+  box-shadow: 0 0 12px #c084fc;
+}
