@@ -1,5 +1,15 @@
+
 const IMAGEN_POR_DEFECTO = "slotVacio.png";
 const IMAGEN_OVERLAY_PERK = "agus.png";
+const CLAVE_STORAGE_PERKS = "dbd_ruleta_perks_v1";
+
+const parametrosUrl = new URLSearchParams(window.location.search);
+const esModoObs = parametrosUrl.get("obs") === "1" || parametrosUrl.has("obs");
+
+if (esModoObs) {
+  document.documentElement.classList.add("modo-obs");
+  document.body.classList.add("modo-obs");
+}
 
 const perksBase = [
  "Engaño",
@@ -48,11 +58,20 @@ const perksBase = [
 
 ];
 
-const colores = ["#032ccf", "#f4f809", "#ffffff", "#d92111"];
+const colores = ["#010494", "#f4f809", "#ffffff", "#a61103"];
 
 const canvas = document.getElementById("ruletaCanvas");
 const ctx = canvas.getContext("2d");
+const ruletaContainer = document.getElementById("ruletaContainer");
 const btnGirar = document.getElementById("btnGirar");
+const btnAbrirEditor = document.getElementById("btnAbrirEditor");
+const panelEditor = document.getElementById("panelEditor");
+const btnCerrarEditor = document.getElementById("btnCerrarEditor");
+const formAgregarPerk = document.getElementById("formAgregarPerk");
+const inputNuevaPerk = document.getElementById("inputNuevaPerk");
+const listaPerksEditor = document.getElementById("listaPerksEditor");
+const contadorPerks = document.getElementById("contadorPerks");
+const btnRestaurarPerks = document.getElementById("btnRestaurarPerks");
 const imagenCentro = document.getElementById("imagenCentro");
 const overlayPerk = document.getElementById("overlayPerk");
 const imagenOverlayPerk = document.getElementById("imagenOverlayPerk");
@@ -65,8 +84,8 @@ let anguloActual = 0;
 let girando = false;
 let ultimoSectorSonido = -1;
 let audioCtx = null;
+let temporizadorCierreObs = null;
 
-// Respaldo si alguna imagen no carga en local
 imagenCentro.addEventListener("error", () => {
   imagenCentro.src = IMAGEN_POR_DEFECTO;
 });
@@ -75,50 +94,178 @@ imagenOverlayPerk.addEventListener("error", () => {
   imagenOverlayPerk.src = IMAGEN_POR_DEFECTO;
 });
 
-// Normaliza textos para detectar repetidos aunque cambie mayuscula o tilde
-function normalizarNombre(texto) {
-  return texto
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-}
-
-// Deja una sola copia de cada perk en la lista activa
-function obtenerPerksUnicas(lista) {
-  const vistos = new Set();
-  const unicas = [];
+// Limpia textos vacios y conserva la lista tal como esta (permitiendo repetidas)
+function limpiarListaPerks(lista) {
+  if (!Array.isArray(lista)) return [];
+  const limpias = [];
 
   for (const nombre of lista) {
-    if (!nombre) continue;
-    const clave = normalizarNombre(nombre);
-    if (!vistos.has(clave)) {
-      vistos.add(clave);
-      unicas.push(nombre.trim());
+    if (typeof nombre !== "string") continue;
+    const limpio = nombre.trim();
+    if (limpio) {
+      limpias.push(limpio);
     }
   }
 
-  return unicas;
+  return limpias;
 }
 
-const perks = obtenerPerksUnicas(perksBase);
+// Carga perks guardadas en localStorage o usa perksBase por defecto
+function cargarPerksIniciales() {
+  try {
+    const guardado = localStorage.getItem(CLAVE_STORAGE_PERKS);
+    if (!guardado) {
+      return limpiarListaPerks(perksBase);
+    }
+    const parseado = JSON.parse(guardado);
+    if (!Array.isArray(parseado)) {
+      return limpiarListaPerks(perksBase);
+    }
+    return limpiarListaPerks(parseado);
+  } catch (error) {
+    return limpiarListaPerks(perksBase);
+  }
+}
+
+let perks = cargarPerksIniciales();
+
+function guardarPerks() {
+  try {
+    localStorage.setItem(CLAVE_STORAGE_PERKS, JSON.stringify(perks));
+  } catch (error) {
+    // Si el navegador bloquea storage, sigue funcionando en memoria
+  }
+}
+
+function actualizarEstadoControles() {
+  const sinPerks = perks.length === 0;
+  btnGirar.disabled = girando || sinPerks;
+  btnAbrirEditor.disabled = girando;
+  btnRestaurarPerks.disabled = girando;
+}
+
+// Renderiza la lista editable y redibuja la ruleta
+function renderizarEditor() {
+  contadorPerks.innerText = String(perks.length);
+  listaPerksEditor.innerHTML = "";
+
+  perks.forEach((nombre, indice) => {
+    const li = document.createElement("li");
+    li.className = "item-perk";
+
+    const spanNombre = document.createElement("span");
+    spanNombre.className = "nombre-perk-item";
+    spanNombre.innerText = nombre;
+
+    const divAcciones = document.createElement("div");
+    divAcciones.className = "acciones-perk";
+
+    const btnEditar = document.createElement("button");
+    btnEditar.type = "button";
+    btnEditar.className = "btn-mini";
+    btnEditar.innerText = "EDITAR";
+    btnEditar.addEventListener("click", () => {
+      if (girando) return;
+      const nuevoValor = prompt("Editar nombre de la perk:", nombre);
+      if (nuevoValor === null) return;
+
+      const limpio = nuevoValor.trim();
+      if (!limpio) return;
+
+      perks[indice] = limpio;
+      guardarPerks();
+      renderizarEditor();
+      dibujarRuleta();
+    });
+
+    const btnEliminar = document.createElement("button");
+    btnEliminar.type = "button";
+    btnEliminar.className = "btn-mini btn-peligro";
+    btnEliminar.innerText = "X";
+    btnEliminar.title = "Eliminar perk";
+    btnEliminar.addEventListener("click", () => {
+      if (girando) return;
+      perks.splice(indice, 1);
+      guardarPerks();
+      renderizarEditor();
+      dibujarRuleta();
+      actualizarEstadoControles();
+    });
+
+    divAcciones.appendChild(btnEditar);
+    divAcciones.appendChild(btnEliminar);
+    li.appendChild(spanNombre);
+    li.appendChild(divAcciones);
+    listaPerksEditor.appendChild(li);
+  });
+}
+
+btnAbrirEditor.addEventListener("click", () => {
+  panelEditor.classList.toggle("oculto");
+  if (!panelEditor.classList.contains("oculto")) {
+    inputNuevaPerk.focus();
+  }
+});
+
+btnCerrarEditor.addEventListener("click", () => {
+  panelEditor.classList.add("oculto");
+});
+
+formAgregarPerk.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  if (girando) return;
+
+  const nueva = inputNuevaPerk.value.trim();
+  if (!nueva) return;
+
+  perks.push(nueva);
+  guardarPerks();
+  inputNuevaPerk.value = "";
+  renderizarEditor();
+  dibujarRuleta();
+  actualizarEstadoControles();
+});
+
+btnRestaurarPerks.addEventListener("click", () => {
+  if (girando) return;
+  perks = limpiarListaPerks(perksBase);
+  guardarPerks();
+  renderizarEditor();
+  dibujarRuleta();
+  actualizarEstadoControles();
+});
 
 // Muestra y oculta la capa superpuesta con la perk ganadora
 function mostrarOverlayPerk(perkGanadora) {
+  if (temporizadorCierreObs) {
+    clearTimeout(temporizadorCierreObs);
+    temporizadorCierreObs = null;
+  }
+
   imagenOverlayPerk.src = IMAGEN_OVERLAY_PERK;
   imagenOverlayPerk.alt = perkGanadora;
   nombrePerkOverlay.innerText = perkGanadora;
   overlayPerk.classList.remove("oculto");
+
+  if (esModoObs) {
+    temporizadorCierreObs = setTimeout(() => {
+      ocultarOverlayPerk();
+    }, 5000);
+  }
 }
 
 function ocultarOverlayPerk() {
+  if (temporizadorCierreObs) {
+    clearTimeout(temporizadorCierreObs);
+    temporizadorCierreObs = null;
+  }
   overlayPerk.classList.add("oculto");
 }
 
 btnCerrarOverlay.addEventListener("click", ocultarOverlayPerk);
 
 overlayPerk.addEventListener("click", (evento) => {
-  if (evento.target === overlayPerk) {
+  if (evento.target === overlayPerk || esModoObs) {
     ocultarOverlayPerk();
   }
 });
@@ -230,13 +377,14 @@ function dibujarRuleta() {
 }
 
 // Logica de fisicas y animacion de giro lento de 15 segundos
-btnGirar.addEventListener("click", () => {
+function iniciarGiro() {
   if (girando || perks.length === 0) return;
   prepararAudio();
   ocultarOverlayPerk();
+  panelEditor.classList.add("oculto");
 
   girando = true;
-  btnGirar.disabled = true;
+  actualizarEstadoControles();
   imagenCentro.src = IMAGEN_POR_DEFECTO;
   imagenCentro.alt = "Slot vacio";
   ultimoSectorSonido = obtenerIndiceEnAguja(anguloActual);
@@ -265,13 +413,16 @@ btnGirar.addEventListener("click", () => {
       requestAnimationFrame(animar);
     } else {
       girando = false;
-      btnGirar.disabled = false;
+      actualizarEstadoControles();
       calcularResultado();
     }
   }
 
   requestAnimationFrame(animar);
-});
+}
+
+btnGirar.addEventListener("click", iniciarGiro);
+ruletaContainer.addEventListener("click", iniciarGiro);
 
 // Calcula que perk cayo segun la posicion de la aguja (a la izquierda)
 function calcularResultado() {
@@ -283,4 +434,6 @@ function calcularResultado() {
   mostrarOverlayPerk(perkGanadora);
 }
 
+renderizarEditor();
 dibujarRuleta();
+actualizarEstadoControles();

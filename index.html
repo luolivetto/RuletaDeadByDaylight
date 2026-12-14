@@ -7,9 +7,9 @@
 </head>
 <body>
 
-  <h2>Ruleta de Survivor Perks</h2>
+  <h2 id="tituloRuleta">Ruleta de Survivor Perks</h2>
 
-  <div class="ruleta-container">
+  <div id="ruletaContainer" class="ruleta-container" title="Clic para girar">
     <div class="aguja"></div>
     <div class="centro-dbd">
       <div class="contenido-centro">
@@ -19,7 +19,37 @@
     <canvas id="ruletaCanvas" width="500" height="500"></canvas>
   </div>
 
-  <button id="btnGirar">GIRAR RULETA</button>
+  <div class="controles-principales">
+    <button id="btnGirar" type="button">GIRAR RULETA</button>
+    <button id="btnAbrirEditor" type="button" class="btn-secundario">EDITAR PERKS</button>
+  </div>
+
+  <!-- Panel para agregar, editar, eliminar y restaurar perks -->
+  <section id="panelEditor" class="panel-editor oculto" aria-label="Editor de perks">
+    <div class="editor-cabecera">
+      <h3>Perks activas (<span id="contadorPerks">0</span>)</h3>
+      <button id="btnCerrarEditor" type="button" class="btn-mini">CERRAR</button>
+    </div>
+
+    <form id="formAgregarPerk" class="form-agregar">
+      <input
+        id="inputNuevaPerk"
+        type="text"
+        maxlength="40"
+        placeholder="Nueva perk (ej: Altruismo)"
+        autocomplete="off"
+      >
+      <button id="btnAgregarPerk" type="submit" class="btn-mini btn-exito">AGREGAR</button>
+    </form>
+
+    <ul id="listaPerksEditor" class="lista-perks"></ul>
+
+    <div class="editor-pie">
+      <button id="btnRestaurarPerks" type="button" class="btn-mini btn-peligro">
+        RESTAURAR ORIGINAL
+      </button>
+    </div>
+  </section>
 
   <div id="overlayPerk" class="overlay-perk oculto">
     <div class="tarjeta-perk">
