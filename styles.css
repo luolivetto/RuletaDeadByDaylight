@@ -311,7 +311,6 @@ body.modo-obs {
   padding: 0;
 }
 
-body.modo-obs #tituloRuleta,
 body.modo-obs .controles-principales,
 body.modo-obs #panelEditor {
   display: none;

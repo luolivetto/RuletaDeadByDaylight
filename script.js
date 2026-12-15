@@ -58,7 +58,7 @@ const perksBase = [
 
 ];
 
-const colores = ["#010494", "#f4f809", "#ffffff", "#a61103"];
+const colores = ["#080bcc", "#f4f809", "#ffffff", "#a61103"];
 
 const canvas = document.getElementById("ruletaCanvas");
 const ctx = canvas.getContext("2d");
@@ -283,7 +283,7 @@ function prepararAudio() {
   }
 }
 
-// Clic corto al cruzar cada division de sector
+// Clic corto y mas agudo al cruzar cada division de sector
 function reproducirClicGiro() {
   if (!audioCtx || audioCtx.state !== "running") return;
 
@@ -292,25 +292,25 @@ function reproducirClicGiro() {
   const ganancia = audioCtx.createGain();
 
   osc.type = "triangle";
-  osc.frequency.setValueAtTime(920, ahora);
-  osc.frequency.exponentialRampToValueAtTime(240, ahora + 0.028);
+  osc.frequency.setValueAtTime(1700, ahora);
+  osc.frequency.exponentialRampToValueAtTime(2500,ahora + 0.024);
 
-  ganancia.gain.setValueAtTime(0.14, ahora);
-  ganancia.gain.exponentialRampToValueAtTime(0.001, ahora + 0.03);
+  ganancia.gain.setValueAtTime(0.13, ahora);
+  ganancia.gain.exponentialRampToValueAtTime(0.001, ahora + 0.026);
 
   osc.connect(ganancia);
   ganancia.connect(audioCtx.destination);
 
   osc.start(ahora);
-  osc.stop(ahora + 0.032);
+  osc.stop(ahora + 0.028);
 }
 
-// Sonido tipo "tin" metalico al confirmar la perk ganadora
+// Sonido tipo "tin" metalico mas agudo al confirmar la perk ganadora
 function reproducirTinGanador() {
   if (!audioCtx || audioCtx.state !== "running") return;
 
   const ahora = audioCtx.currentTime;
-  const frecuencias = [1318.5, 2637.0];
+  const frecuencias = [1760.0, 3520.0];
 
   frecuencias.forEach((freq, idx) => {
     const osc = audioCtx.createOscillator();
@@ -318,21 +318,20 @@ function reproducirTinGanador() {
 
     osc.type = idx === 0 ? "sine" : "triangle";
     osc.frequency.setValueAtTime(freq, ahora);
-    osc.frequency.exponentialRampToValueAtTime(freq * 1.01, ahora + 0.45);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.012, ahora + 0.42);
 
-    const nivelInicial = idx === 0 ? 0.18 : 0.08;
+    const nivelInicial = idx === 0 ? 0.16 : 0.08;
     ganancia.gain.setValueAtTime(0.001, ahora);
-    ganancia.gain.linearRampToValueAtTime(nivelInicial, ahora + 0.008);
-    ganancia.gain.exponentialRampToValueAtTime(0.0008, ahora + 0.55);
+    ganancia.gain.linearRampToValueAtTime(nivelInicial, ahora + 0.006);
+    ganancia.gain.exponentialRampToValueAtTime(0.0008, ahora + 0.5);
 
     osc.connect(ganancia);
     ganancia.connect(audioCtx.destination);
 
     osc.start(ahora);
-    osc.stop(ahora + 0.58);
+    osc.stop(ahora + 0.52);
   });
 }
-
 // Calcula que indice de sector esta bajo la aguja (a la izquierda)
 function obtenerIndiceEnAguja(angulo) {
   const cantSectores = perks.length;
